@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Редагування репозиторію{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-3">Редагування збереженого репозиторію</h1>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if repo %}
+        <div class="card p-4">
+            <h2 class="h5 text-primary mb-3">{{ repo.full_name }}</h2>
+            <form action="{{ url_for('edit', repo_id=repo.id) }}" method="POST">
+                <div class="mb-3">
+                    <label for="language" class="form-label fw-bold">Мова програмування:</label>
+                    <input type="text" id="language" name="language" value="{{ repo.language }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label fw-bold">Опис репозиторію:</label>
+                    <textarea id="description" name="description" rows="3" class="form-control" required>{{ repo.description }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="notes" class="form-label fw-bold">Власна нотатка:</label>
+                    <input type="text" id="notes" name="notes" value="{{ repo.notes }}" placeholder="Наприклад: Використати для курсової роботи" class="form-control">
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                    <a href="{{ url_for('saved') }}" class="btn btn-secondary">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <a href="{{ url_for('saved') }}" class="btn btn-outline-primary">&larr; Назад до збережених</a>
+    {% endif %}
+{% endblock %}

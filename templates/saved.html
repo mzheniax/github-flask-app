@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Збережені репозиторії{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Збережені репозиторії ({{ stats.total_count }})</h1>
+        <span class="badge bg-primary fs-6">Загалом зірок: {{ stats.total_stars }}</span>
+    </div>
+
+    <form action="{{ url_for('saved') }}" method="GET" class="row g-2 bg-white p-3 border rounded mb-4">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Пошук за назвою, описом або нотаткою...">
+        </div>
+        <div class="col-md-3">
+            <select name="language" class="form-select">
+                <option value="">Усі мови програмування</option>
+                {% for lang in languages %}
+                    <option value="{{ lang }}" {% if lang == selected_language %}selected{% endif %}>{{ lang }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="sort" class="form-select">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Найновіші</option>
+                <option value="stars_desc" {% if sort_by == 'stars_desc' %}selected{% endif %}>За зірками</option>
+                <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>За алфавітом</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary w-100">Фільтр</button>
+            {% if q or selected_language or sort_by != 'newest' %}
+                <a href="{{ url_for('saved') }}" class="btn btn-outline-secondary">×</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if repositories %}
+        {% for repo in repositories %}
+            <div class="card mb-3 repo-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="h5 mb-1">
+                                {% if repo.html_url %}
+                                    <a href="{{ repo.html_url }}" target="_blank" class="text-decoration-none">{{ repo.full_name }}</a>
+                                {% else %}
+                                    {{ repo.full_name }}
+                                {% endif %}
+                            </h2>
+                            <p class="mb-2">{{ repo.description }}</p>
+                            {% if repo.notes %}
+                                <p class="small text-primary mb-2"><strong>Нотатка:</strong> {{ repo.notes }}</p>
+                            {% endif %}
+                            <div class="small text-muted">
+                                ID: #{{ repo.id }} | Мова: <strong>{{ repo.language }}</strong> | Зірки: &#9733; {{ repo.stars }} | Збережено: {{ repo.saved_at }}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('edit', repo_id=repo.id) }}" class="btn btn-warning btn-sm">Редагувати</a>
+                            <form action="{{ url_for('delete', repo_id=repo.id) }}" method="POST">
+                                <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">
+            Збережених репозиторіїв за заданими критеріями не знайдено.
+        </div>
+    {% endif %}
+{% endblock %}

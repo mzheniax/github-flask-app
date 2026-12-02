@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Пошук репозиторіїв GitHub{% endblock %}
+
+{% block content %}
+    <div class="p-4 bg-white border rounded-3 mb-4">
+        <h1 class="h3 mb-2">Пошук репозиторіїв через GitHub REST API</h1>
+        <p class="text-muted mb-3">Введіть назву проєкту, технологію або ключове слово (наприклад: <code>flask</code>, <code>sqlite</code>, <code>angular</code>).</p>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form action="{{ url_for('search') }}" method="GET" class="row g-2">
+            <div class="col-md-7">
+                <input type="text" name="q" class="form-control" placeholder="Ключове слово для пошуку...">
+            </div>
+            <div class="col-md-3">
+                <select name="sort" class="form-select">
+                    <option value="stars" selected>Сортувати: за зірками</option>
+                    <option value="forks">Сортувати: за форками</option>
+                    <option value="updated">Сортувати: за оновленням</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Знайти</button>
+            </div>
+        </form>
+    </div>
+
+    <h2 class="h5 mb-3">Статистика локальної бази даних</h2>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="stat-box">
+                <div class="text-muted small">Збережено проєктів</div>
+                <div class="stat-value">{{ stats.total_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box">
+                <div class="text-muted small">Сумарно зірок</div>
+                <div class="stat-value">{{ stats.total_stars }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box">
+                <div class="text-muted small">Максимум зірок</div>
+                <div class="stat-value">{{ stats.max_stars }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box">
+                <div class="text-muted small">Популярна мова</div>
+                <div class="stat-value">{{ stats.top_language }}</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
